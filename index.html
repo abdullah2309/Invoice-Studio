@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice Studio — Free Invoice PDF Generator | Create Professional Invoices</title>
+  <meta name="description" content="Free and open-source invoice PDF generator. Create professional invoices with live preview, custom branding, multiple templates and PDF export. No signup, no backend." />
+  <meta name="keywords" content="invoice generator, invoice pdf, invoice maker, free invoice, professional invoice template, business invoice, online invoice creator" />
+  <meta name="author" content="Invoice Studio" />
+  <meta name="theme-color" content="#0D9488" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Invoice Studio — Create Professional Invoices in Minutes" />
+  <meta property="og:description" content="Free, open-source, fully customizable invoice PDF generator. No signup, no backend, works in your browser." />
+  <meta property="og:image" content="assets/images/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#F5F7FA', surface: '#FFFFFF', primary: '#172B4D',
+              secondary: '#64748B', accent: '#0D9488', border: '#E5EAF0',
+              muted: '#F1F5F9', light: '#F8FAFC', success: '#16A34A',
+              danger: '#DC2626', text: '#172033'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['DM Sans', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=Lora:wght@400;500;600&family=Roboto+Mono:wght@400;500&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SortableJS -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <!-- html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-brand-bg text-brand-text font-sans antialiased">
+
+  <!-- ============== ONBOARDING WIZARD (first-time users) ============== -->
+  <div class="onboarding-overlay hidden" id="onboardingOverlay">
+    <div class="onboarding-card">
+      <button class="onboarding-skip" id="onboardingSkip" title="Skip tour">Skip</button>
+      <div class="onboarding-progress">
+        <div class="op-step active" data-step="1"><span class="op-num">1</span><span class="op-label">Business</span></div>
+        <div class="op-line"></div>
+        <div class="op-step" data-step="2"><span class="op-num">2</span><span class="op-label">Customer</span></div>
+        <div class="op-line"></div>
+        <div class="op-step" data-step="3"><span class="op-num">3</span><span class="op-label">Items</span></div>
+        <div class="op-line"></div>
+        <div class="op-step" data-step="4"><span class="op-num">4</span><span class="op-label">Design</span></div>
+        <div class="op-line"></div>
+        <div class="op-step" data-step="5"><span class="op-num">5</span><span class="op-label">Download</span></div>
+      </div>
+      <div class="onboarding-content" id="onboardingContent"></div>
+      <div class="onboarding-foot">
+        <button class="btn-ghost" id="onboardingBack" disabled>Back</button>
+        <button class="btn-primary" id="onboardingNext">Get Started</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== TOP NAV ============== -->
+  <header class="topnav">
+    <div class="topnav-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Invoice Studio</span>
+          <span class="brand-sub">Free Invoice PDF Generator</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topnav-center">
+      <span class="save-pill" id="savePill" title="Your work is saved automatically in this browser">
+        <span class="dot" id="saveDot"></span>
+        <span id="saveText">Saved automatically</span>
+      </span>
+    </div>
+
+    <div class="topnav-right">
+      <div class="btn-group">
+        <button class="btn-icon" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+        </button>
+        <button class="btn-icon" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+          <i data-lucide="redo-2" class="w-4 h-4"></i>
+        </button>
+        <button class="btn-icon" id="helpBtn" title="Show guided tour" aria-label="Help">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="btn-group">
+        <button class="btn-ghost" id="newInvoiceBtn" title="Start a new blank invoice">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span class="hidden md:inline">New</span>
+        </button>
+        <button class="btn-ghost" id="duplicateBtn" title="Make a copy of this invoice">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Duplicate</span>
+        </button>
+        <button class="btn-ghost" id="moreBtn" title="More options" aria-label="More options">
+          <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <button class="btn-primary" id="downloadBtn">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Download PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============== MOBILE SWITCHER ============== -->
+  <div class="mobile-switcher md:hidden">
+    <button class="seg-btn active" data-view="customize">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Edit
+    </button>
+    <button class="seg-btn" data-view="preview">
+      <i data-lucide="eye" class="w-4 h-4"></i> Preview
+    </button>
+  </div>
+
+  <!-- ============== MAIN WORKSPACE ============== -->
+  <main class="workspace">
+
+    <!-- ============== LEFT SIDEBAR ============== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Tab group switcher: Basic / Design / Advanced -->
+      <div class="tab-group" id="tabGroup">
+        <button class="tab-btn active" data-tab="basic">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Basic
+        </button>
+        <button class="tab-btn" data-tab="design">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i> Design
+        </button>
+        <button class="tab-btn" data-tab="advanced">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Advanced
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <input id="sectionSearch" type="text" placeholder="Search settings…" />
+      </div>
+
+      <!-- ============== BASIC TAB ============== -->
+      <div class="tab-pane active" data-pane="basic">
+
+        <!-- BUSINESS DETAILS -->
+        <section class="panel" data-panel="business" data-tab="basic">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="building-2" class="w-4 h-4"></i></span>
+            <span class="panel-title">Your Business Details</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">This info appears at the top of your invoice as the sender.</p>
+            <label class="fld"><span>Business / Company Name</span><input type="text" data-bind="business.name" placeholder="Your Company Name" /></label>
+            <label class="fld"><span>Email</span><input type="email" data-bind="business.email" placeholder="you@company.com" /></label>
+            <label class="fld"><span>Phone</span><input type="tel" data-bind="business.phone" placeholder="+1 (555) 123-4567" /></label>
+            <label class="fld"><span>Website</span><input type="url" data-bind="business.website" placeholder="https://yourwebsite.com" /></label>
+            <label class="fld"><span>Address</span><textarea data-bind="business.address" rows="2" placeholder="123 Main Street, City, State, ZIP"></textarea></label>
+            <label class="fld"><span>Tax Registration No. <span class="tip" data-tip="Optional. Your VAT, GST, or tax ID number.">?</span></span><input type="text" data-bind="business.taxId" placeholder="e.g. VAT123456789" /></label>
+          </div>
+        </section>
+
+        <!-- CUSTOMER DETAILS -->
+        <section class="panel" data-panel="customer" data-tab="basic">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="user-round" class="w-4 h-4"></i></span>
+            <span class="panel-title">Customer Details</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">Who is this invoice for? This appears as "Bill To".</p>
+            <label class="fld"><span>Customer Name</span><input type="text" data-bind="customer.name" placeholder="John Smith" /></label>
+            <label class="fld"><span>Company Name <span class="tip" data-tip="Optional. Leave blank if billing an individual.">?</span></span><input type="text" data-bind="customer.company" placeholder="Acme Corp" /></label>
+            <label class="fld"><span>Email</span><input type="email" data-bind="customer.email" placeholder="john@acmecorp.com" /></label>
+            <label class="fld"><span>Phone</span><input type="tel" data-bind="customer.phone" placeholder="+1 (555) 987-6543" /></label>
+            <label class="fld"><span>Billing Address</span><textarea data-bind="customer.billing" rows="2" placeholder="456 Customer Ave, City, State, ZIP"></textarea></label>
+            <label class="fld"><span>Shipping Address <span class="tip" data-tip="Optional. Only fill if different from billing address.">?</span></span><textarea data-bind="customer.shipping" rows="2" placeholder="Same as billing"></textarea></label>
+          </div>
+        </section>
+
+        <!-- INVOICE DETAILS -->
+        <section class="panel" data-panel="invoice" data-tab="basic">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+            <span class="panel-title">Invoice Information</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">Set the invoice number, dates, and payment terms.</p>
+            <div class="grid-2">
+              <label class="fld"><span>Invoice #</span><input type="text" data-bind="invoice.number" placeholder="INV-0001" /></label>
+              <label class="fld"><span>P.O. Number <span class="tip" data-tip="Optional. Purchase Order number from your customer.">?</span></span><input type="text" data-bind="invoice.poNumber" placeholder="PO-123" /></label>
+            </div>
+            <div class="grid-2">
+              <label class="fld"><span>Invoice Date</span><input type="date" data-bind="invoice.date" /></label>
+              <label class="fld"><span>Due Date</span><input type="date" data-bind="invoice.dueDate" /></label>
+            </div>
+            <label class="fld"><span>Payment Terms</span>
+              <select data-bind="invoice.terms">
+                <option>Due on receipt</option>
+                <option>Net 7</option>
+                <option>Net 14</option>
+                <option>Net 30</option>
+                <option>Net 60</option>
+                <option>Net 90</option>
+              </select>
+            </label>
+            <label class="fld"><span>Currency</span>
+              <select data-bind="invoice.currency">
+                <option value="USD">$ — US Dollar (USD)</option>
+                <option value="EUR">€ — Euro (EUR)</option>
+                <option value="GBP">£ — British Pound (GBP)</option>
+                <option value="JPY">¥ — Japanese Yen (JPY)</option>
+                <option value="INR">₹ — Indian Rupee (INR)</option>
+                <option value="PKR">₨ — Pakistani Rupee (PKR)</option>
+                <option value="AED">د.إ — UAE Dirham (AED)</option>
+                <option value="CNY">¥ — Chinese Yuan (CNY)</option>
+                <option value="AUD">A$ — Australian Dollar (AUD)</option>
+                <option value="CAD">C$ — Canadian Dollar (CAD)</option>
+                <option value="CHF">CHF — Swiss Franc (CHF)</option>
+                <option value="SGD">S$ — Singapore Dollar (SGD)</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- ITEMS -->
+        <section class="panel" data-panel="items" data-tab="basic">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="list" class="w-4 h-4"></i></span>
+            <span class="panel-title">Products &amp; Services</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">Add the items or services you're billing for. Drag the handle to reorder.</p>
+            <div class="items-list" id="itemsList"></div>
+            <button class="btn-add-item" id="addItemBtn">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add item
+            </button>
+
+            <div class="divider"></div>
+
+            <div class="mini-totals" id="miniTotals"></div>
+
+            <div class="divider"></div>
+
+            <details class="sub-advanced">
+              <summary>Extra charges &amp; payments</summary>
+              <p class="hint">Add shipping, extra fees, or record a partial payment.</p>
+              <label class="fld"><span>Shipping charges</span><input type="number" min="0" step="0.01" data-bind="extra.shipping" placeholder="0.00" /></label>
+              <label class="fld"><span>Additional charges</span><input type="number" min="0" step="0.01" data-bind="extra.additional" placeholder="0.00" /></label>
+              <label class="fld"><span>Amount already paid</span><input type="number" min="0" step="0.01" data-bind="extra.paid" placeholder="0.00" /></label>
+            </details>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ============== DESIGN TAB ============== -->
+      <div class="tab-pane" data-pane="design">
+
+        <!-- LOGO -->
+        <section class="panel" data-panel="logo" data-tab="design">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="image" class="w-4 h-4"></i></span>
+            <span class="panel-title">Business Logo</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">Upload your logo (PNG, JPG, or SVG). It shows at the top-center by default.</p>
+            <div class="logo-drop" id="logoDrop" tabindex="0">
+              <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml" hidden />
+              <div class="logo-drop-inner" id="logoDropInner">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                <span>Click or drop your logo</span>
+                <small>PNG, JPG, SVG · max 2MB</small>
+              </div>
+            </div>
+            <div class="logo-preview-row hidden" id="logoPreviewRow">
+              <div class="logo-preview" id="logoPreview"></div>
+              <button class="btn-ghost-danger" id="removeLogoBtn"><i data-lucide="trash-2" class="w-4 h-4"></i> Remove</button>
+            </div>
+
+            <label class="fld-toggle">
+              <span>Show logo on invoice</span>
+              <input type="checkbox" data-bind="logo.visible" />
+            </label>
+
+            <div class="grid-2">
+              <label class="fld"><span>Width (px)</span><input type="number" min="40" max="600" data-bind="logo.width" /></label>
+              <label class="fld"><span>Height (px)</span><input type="number" min="20" max="400" data-bind="logo.height" /></label>
+            </div>
+
+            <label class="fld"><span>Position</span>
+              <select data-bind="logo.position">
+                <option value="top-left">Top Left</option>
+                <option value="top-center" selected>Top Center</option>
+                <option value="top-right">Top Right</option>
+              </select>
+            </label>
+
+            <div class="grid-2">
+              <label class="fld"><span>Space above (px)</span><input type="number" min="0" max="120" data-bind="logo.topSpacing" /></label>
+              <label class="fld"><span>Space below (px)</span><input type="number" min="0" max="120" data-bind="logo.bottomSpacing" /></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEMPLATE -->
+        <section class="panel" data-panel="template" data-tab="design">
+          <button class="panel-head" aria-expanded="true">
+            <span class="panel-icon"><i data-lucide="layout-template" class="w-4 h-4"></i></span>
+            <span class="panel-title">Template</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body">
+            <p class="hint">Pick a starting design. You can still customize everything below.</p>
+            <div class="template-grid" id="templateGrid"></div>
+          </div>
+        </section>
+
+        <!-- COLORS -->
+        <section class="panel" data-panel="colors" data-tab="design">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="palette" class="w-4 h-4"></i></span>
+            <span class="panel-title">Colors</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="colorsBody"></div>
+        </section>
+
+        <!-- TYPOGRAPHY -->
+        <section class="panel" data-panel="typography" data-tab="design">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="type" class="w-4 h-4"></i></span>
+            <span class="panel-title">Fonts &amp; Text</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="typographyBody"></div>
+        </section>
+
+        <!-- LAYOUT -->
+        <section class="panel" data-panel="layout" data-tab="design">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="ruler" class="w-4 h-4"></i></span>
+            <span class="panel-title">Page Layout</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="layoutBody"></div>
+        </section>
+
+      </div>
+
+      <!-- ============== ADVANCED TAB ============== -->
+      <div class="tab-pane" data-pane="advanced">
+
+        <!-- POSITIONING -->
+        <section class="panel" data-panel="positioning" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="align-vertical-justify-center" class="w-4 h-4"></i></span>
+            <span class="panel-title">Element Positioning</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="positioningBody"></div>
+        </section>
+
+        <!-- SECTION VISIBILITY -->
+        <section class="panel" data-panel="visibility" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="eye" class="w-4 h-4"></i></span>
+            <span class="panel-title">Show / Hide Sections</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="visibilityBody"></div>
+        </section>
+
+        <!-- SECTION ORDER -->
+        <section class="panel" data-panel="order" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="move-vertical" class="w-4 h-4"></i></span>
+            <span class="panel-title">Reorder Sections</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden">
+            <p class="hint">Drag to rearrange sections of the invoice.</p>
+            <ul class="order-list" id="orderList"></ul>
+          </div>
+        </section>
+
+        <!-- CUSTOM CONTENT -->
+        <section class="panel" data-panel="custom" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="square-pen" class="w-4 h-4"></i></span>
+            <span class="panel-title">Notes, Terms &amp; Payment Info</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden" id="customBody">
+            <div id="customBlocksList"></div>
+            <button class="btn-add-item" id="addCustomBlockBtn">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add custom block
+            </button>
+          </div>
+        </section>
+
+        <!-- COLUMN CONFIG -->
+        <section class="panel" data-panel="columns" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="columns-3" class="w-4 h-4"></i></span>
+            <span class="panel-title">Table Columns</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden">
+            <p class="hint">Show, hide, or rename columns in the items table.</p>
+            <div id="columnConfig"></div>
+          </div>
+        </section>
+
+        <!-- DATA -->
+        <section class="panel" data-panel="data" data-tab="advanced">
+          <button class="panel-head" aria-expanded="false">
+            <span class="panel-icon"><i data-lucide="database" class="w-4 h-4"></i></span>
+            <span class="panel-title">Save, Load &amp; Backup</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 chev"></i>
+          </button>
+          <div class="panel-body hidden">
+            <p class="hint">Drafts are saved automatically in this browser only — they are not synced or backed up online. Use Export to keep a backup file.</p>
+            <div class="btn-grid">
+              <button class="btn-ghost w-full" id="saveDraftBtn"><i data-lucide="save" class="w-4 h-4"></i> Save Now</button>
+              <button class="btn-ghost w-full" id="loadDraftBtn"><i data-lucide="folder-open" class="w-4 h-4"></i> Load Draft</button>
+              <button class="btn-ghost w-full" id="exportJsonBtn"><i data-lucide="file-down" class="w-4 h-4"></i> Export JSON</button>
+              <button class="btn-ghost w-full" id="importJsonBtn"><i data-lucide="file-up" class="w-4 h-4"></i> Import JSON</button>
+              <button class="btn-ghost w-full" id="resetBtn"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset to Sample</button>
+            </div>
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </div>
+        </section>
+
+      </div>
+
+    </aside>
+
+    <!-- ============== RIGHT PREVIEW ============== -->
+    <section class="preview-area" id="previewArea">
+      <div class="preview-toolbar">
+        <div class="pt-left">
+          <span class="pt-title">Live Preview</span>
+          <span class="pt-sub" id="ptZoomLabel">100%</span>
+        </div>
+        <div class="pt-right">
+          <button class="btn-icon" id="zoomOut" title="Zoom out"><i data-lucide="minus" class="w-4 h-4"></i></button>
+          <button class="btn-icon" id="zoomFit" title="Fit to screen"><i data-lucide="maximize" class="w-4 h-4"></i></button>
+          <button class="btn-icon" id="zoomReset" title="Reset zoom (100%)"><i data-lucide="square" class="w-4 h-4"></i></button>
+          <button class="btn-icon" id="zoomIn" title="Zoom in"><i data-lucide="plus" class="w-4 h-4"></i></button>
+          <span class="pt-sep"></span>
+          <span class="pt-page" id="ptPageInfo">A4 Portrait</span>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="previewScroll">
+        <div class="preview-stage" id="previewStage">
+          <div class="page-shadow"></div>
+          <div id="invoiceMount"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============== TOASTS ============== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ============== MODAL ROOT ============== -->
+  <div class="modal-root" id="modalRoot"></div>
+
+  <!-- ============== LOADING OVERLAY ============== -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Generating PDF…</div>
+      <div class="loading-sub">This may take a moment for long invoices.</div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

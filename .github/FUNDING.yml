@@ -1,0 +1,17 @@
+# These are supported funding model platforms
+
+github: # Replace with your GitHub username to enable GitHub Sponsors
+patreon: # Replace with your Patreon username
+open_collective: # Replace with your Open Collective username
+ko_fi: # Replace with your Ko-fi username
+tidelift: # Replace with your Tidelift package name
+community_bridge: # Replace with your Community Bridge username
+liberapay: # Replace with your Liberapay username
+issuehunt: # Replace with your Issuehunt username
+otechie: # Replace with your Otechie username
+custom: # Replace with up to 4 custom sponsorship URLs e.g. ['https://example.com']
+
+# Example (uncomment and edit):
+# github: yourusername
+# ko_fi: yourusername
+# custom: ['https://yourwebsite.com/donate']
